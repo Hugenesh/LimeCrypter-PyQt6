@@ -18,7 +18,8 @@ permissions:
 jobs:
   windows:
     name: Windows installer (.exe)
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
+    container: ghcr.io/electron-userland/builder:wine
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,10 +27,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install game source dependencies
-        shell: pwsh
+      - name: Install game source dependencies and build Windows installer
         run: |
-          Set-Location source/games/Neon-Coast-After-Hours
+          cd source/games/Neon-Coast-After-Hours
           npm install
           npm run dist:win
       - uses: actions/upload-artifact@v4
