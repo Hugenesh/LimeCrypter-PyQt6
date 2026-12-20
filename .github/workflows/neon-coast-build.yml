@@ -29,7 +29,7 @@ jobs:
           node-version: 22
       - name: Validate embedded game JavaScript
         run: |
-          node -e 'const fs=require("fs");const html=fs.readFileSync("source/games/Neon-Coast-After-Hours/index.html","utf8");const match=html.match(/<script>([\\s\\S]*?)<\\/script>/);if(!match)throw Error("Inline game script not found");fs.writeFileSync("/tmp/neon-coast-game-check.cjs",match[1]);'
+          node -e 'const fs=require("fs");const html=fs.readFileSync("source/games/Neon-Coast-After-Hours/index.html","utf8");const a=html.indexOf("<script>");const b=html.indexOf("</script>",a);if(a<0||b<0)throw Error("Inline game script not found");fs.writeFileSync("/tmp/neon-coast-game-check.cjs",html.slice(a+8,b));'
           node --check /tmp/neon-coast-game-check.cjs
       - name: Install game source dependencies and build Windows installer
         run: |
@@ -55,7 +55,7 @@ jobs:
           node-version: 22
       - name: Validate embedded game JavaScript
         run: |
-          node -e 'const fs=require("fs");const html=fs.readFileSync("source/games/Neon-Coast-After-Hours/index.html","utf8");const match=html.match(/<script>([\\s\\S]*?)<\\/script>/);if(!match)throw Error("Inline game script not found");fs.writeFileSync("/tmp/neon-coast-game-check.cjs",match[1]);'
+          node -e 'const fs=require("fs");const html=fs.readFileSync("source/games/Neon-Coast-After-Hours/index.html","utf8");const a=html.indexOf("<script>");const b=html.indexOf("</script>",a);if(a<0||b<0)throw Error("Inline game script not found");fs.writeFileSync("/tmp/neon-coast-game-check.cjs",html.slice(a+8,b));'
           node --check /tmp/neon-coast-game-check.cjs
       - name: Build game
         run: |
