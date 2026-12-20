@@ -27,6 +27,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate embedded game JavaScript
+        run: |
+          node -e 'const fs=require("fs");const html=fs.readFileSync("source/games/Neon-Coast-After-Hours/index.html","utf8");const match=html.match(/<script>([\\s\\S]*?)<\\/script>/);if(!match)throw Error("Inline game script not found");fs.writeFileSync("/tmp/neon-coast-game-check.cjs",match[1]);'
+          node --check /tmp/neon-coast-game-check.cjs
       - name: Install game source dependencies and build Windows installer
         run: |
           cd source/games/Neon-Coast-After-Hours
@@ -49,6 +53,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate embedded game JavaScript
+        run: |
+          node -e 'const fs=require("fs");const html=fs.readFileSync("source/games/Neon-Coast-After-Hours/index.html","utf8");const match=html.match(/<script>([\\s\\S]*?)<\\/script>/);if(!match)throw Error("Inline game script not found");fs.writeFileSync("/tmp/neon-coast-game-check.cjs",match[1]);'
+          node --check /tmp/neon-coast-game-check.cjs
       - name: Build game
         run: |
           cd source/games/Neon-Coast-After-Hours
