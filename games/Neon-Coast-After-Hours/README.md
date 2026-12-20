@@ -18,11 +18,12 @@ npm start
 - Esc: pause
 
 ## Features
-- Scrollable city, roads, districts, parks and waterfront
+- Scrollable neon coastal city with layered road surfaces, detailed building windows, lit signage, landscaped parks and waterfront reflections
+- Night-time atmospheric vignette, neon vehicle/pedestrian accents and animated rain streaks
 - On-foot movement and arcade driving
 - Ambient vehicles and pedestrians
 - Wanted meter with pursuing police
-- Three contract types and cash rewards
+- Three timed contract types with a live countdown and cash rewards
 - Minimap, speed/time HUD and local save
 
 This is an early 2D prototype, not a finished 3D commercial-scale game. Windows installer and macOS disk-image builds are provided by the separate GitHub Actions workflow. macOS builds are unsigned and not notarized.

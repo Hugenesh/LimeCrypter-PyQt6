@@ -2,6 +2,11 @@ name: Neon Coast - Windows and macOS Builds
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'games/Neon-Coast-After-Hours/**'
+      - '.github/workflows/neon-coast-build.yml'
   push:
     branches: [main]
     tags:
@@ -13,22 +18,35 @@ permissions:
 jobs:
   windows:
     name: Windows installer (.exe)
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
+    container: electronuserland/builder:22-wine-10.26
+    env:
+      HOME: /tmp/neon-wine-home
+      WINEPREFIX: /tmp/neon-wine-prefix
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: source
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install game source dependencies
-        shell: pwsh
+      - name: Validate embedded game JavaScript
         run: |
-          Set-Location games/Neon-Coast-After-Hours
+          node -e 'const fs=require("fs");const html=fs.readFileSync("source/games/Neon-Coast-After-Hours/index.html","utf8");const a=html.indexOf("<script>");const b=html.indexOf("</script>",a);if(a<0||b<0)throw Error("Inline game script not found");fs.writeFileSync("/tmp/neon-coast-game-check.cjs",html.slice(a+8,b));'
+          node --check /tmp/neon-coast-game-check.cjs
+      - name: Prepare Wine environment
+        run: |
+          mkdir -p "$HOME" "$WINEPREFIX"
+          chmod 700 "$HOME" "$WINEPREFIX"
+      - name: Install game source dependencies and build Windows installer
+        run: |
+          cd source/games/Neon-Coast-After-Hours
           npm install
           npm run dist:win
       - uses: actions/upload-artifact@v4
         with:
           name: Neon-Coast-Windows
-          path: games/Neon-Coast-After-Hours/dist/*.exe
+          path: source/games/Neon-Coast-After-Hours/dist/*.exe
           if-no-files-found: error
           retention-days: 30
 
@@ -37,18 +55,24 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: source
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate embedded game JavaScript
+        run: |
+          node -e 'const fs=require("fs");const html=fs.readFileSync("source/games/Neon-Coast-After-Hours/index.html","utf8");const a=html.indexOf("<script>");const b=html.indexOf("</script>",a);if(a<0||b<0)throw Error("Inline game script not found");fs.writeFileSync("/tmp/neon-coast-game-check.cjs",html.slice(a+8,b));'
+          node --check /tmp/neon-coast-game-check.cjs
       - name: Build game
         run: |
-          cd games/Neon-Coast-After-Hours
+          cd source/games/Neon-Coast-After-Hours
           npm install
           npm run dist:mac
       - uses: actions/upload-artifact@v4
         with:
           name: Neon-Coast-macOS
-          path: games/Neon-Coast-After-Hours/dist/*.dmg
+          path: source/games/Neon-Coast-After-Hours/dist/*.dmg
           if-no-files-found: error
           retention-days: 30
 
