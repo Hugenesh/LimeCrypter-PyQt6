@@ -18,7 +18,8 @@ npm start
 - Esc: pause
 
 ## Features
-- Scrollable city, roads, districts, parks and waterfront
+- Scrollable neon coastal city with layered road surfaces, detailed building windows, lit signage, landscaped parks and waterfront reflections
+- Night-time atmospheric vignette, neon vehicle/pedestrian accents and animated rain streaks
 - On-foot movement and arcade driving
 - Ambient vehicles and pedestrians
 - Wanted meter with pursuing police
