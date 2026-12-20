@@ -6,9 +6,9 @@ Explore a neon-lit coastal city, find a ride, take on contracts, outrun patrols 
 
 <p align="center">
   <strong>Source code · Windows installer · macOS disk image</strong><br>
-  <a href="https://github.com/Hugenesh/LimeCrypter-PyQt6/tree/main/games/Neon-Coast-After-Hours">Game source</a> ·
-  <a href="https://github.com/Hugenesh/LimeCrypter-PyQt6/actions/workflows/neon-coast-build.yml">Build workflow</a> ·
-  <a href="https://github.com/Hugenesh/LimeCrypter-PyQt6/actions">Build artifacts</a>
+  <a href="https://github.com/Hugenesh/Neon-Coast-After-Hours./tree/main/games/Neon-Coast-After-Hours">Game source</a> ·
+  <a href="https://github.com/Hugenesh/Neon-Coast-After-Hours./actions/workflows/neon-coast-build.yml">Build workflow</a> ·
+  <a href="https://github.com/Hugenesh/Neon-Coast-After-Hours./actions">Build artifacts</a>
 </p>
 
 ## Game features
@@ -28,7 +28,7 @@ The current release is an early **2D top-down prototype**. It is not a full 3D o
 
 ## Download for Windows and macOS
 
-Open [GitHub Actions](https://github.com/Hugenesh/LimeCrypter-PyQt6/actions/workflows/neon-coast-build.yml) and select the latest successful **Neon Coast - Windows and macOS Builds** run.
+Open [GitHub Actions](https://github.com/Hugenesh/Neon-Coast-After-Hours./actions/workflows/neon-coast-build.yml) and select the latest successful **Neon Coast - Windows and macOS Builds** run.
 
 Download the artifact for your platform:
 - **Windows:** `.exe` installer
@@ -69,14 +69,14 @@ npm run dist:win   # Build the Windows installer on Windows
 npm run dist:mac   # Build the macOS DMG on macOS
 ```
 
-The dedicated workflow is [`.github/workflows/neon-coast-build.yml`](https://github.com/Hugenesh/LimeCrypter-PyQt6/blob/main/.github/workflows/neon-coast-build.yml). It builds the two platforms on separate GitHub-hosted runners and uploads the installers as artifacts.
+The dedicated workflow is [`.github/workflows/neon-coast-build.yml`](https://github.com/Hugenesh/Neon-Coast-After-Hours./blob/main/.github/workflows/neon-coast-build.yml). It builds the two platforms on separate GitHub-hosted runners and uploads the installers as artifacts.
 
 ## Project links
 
-- **Repository:** https://github.com/Hugenesh/LimeCrypter-PyQt6
-- **Game source:** https://github.com/Hugenesh/LimeCrypter-PyQt6/tree/main/games/Neon-Coast-After-Hours
-- **Builds and downloads:** https://github.com/Hugenesh/LimeCrypter-PyQt6/actions/workflows/neon-coast-build.yml
-- **Releases:** https://github.com/Hugenesh/LimeCrypter-PyQt6/releases
+- **Repository:** https://github.com/Hugenesh/Neon-Coast-After-Hours.
+- **Game source:** https://github.com/Hugenesh/Neon-Coast-After-Hours./tree/main/games/Neon-Coast-After-Hours
+- **Builds and downloads:** https://github.com/Hugenesh/Neon-Coast-After-Hours./actions/workflows/neon-coast-build.yml
+- **Releases:** https://github.com/Hugenesh/Neon-Coast-After-Hours./releases
 
 ## Other project in this repository
 
