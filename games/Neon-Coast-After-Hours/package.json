@@ -1,7 +1,16 @@
 {
   "name": "neon-coast-after-hours",
   "version": "0.1.0",
-  "description": "Original open-world coastal driving sandbox set in San Aurelia.",
+  "description": "Original 2D open-world coastal driving sandbox set in San Aurelia.",
+  "homepage": "https://github.com/Hugenesh/LimeCrypter-PyQt6/tree/main/games/Neon-Coast-After-Hours",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hugenesh/LimeCrypter-PyQt6.git",
+    "directory": "games/Neon-Coast-After-Hours"
+  },
+  "bugs": {
+    "url": "https://github.com/Hugenesh/LimeCrypter-PyQt6/issues"
+  },
   "main": "electron/main.cjs",
   "author": "Hugenesh",
   "license": "MIT",
