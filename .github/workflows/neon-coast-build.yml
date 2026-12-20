@@ -21,19 +21,21 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: source
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Install game source dependencies
         shell: pwsh
         run: |
-          Set-Location games/Neon-Coast-After-Hours
+          Set-Location source/games/Neon-Coast-After-Hours
           npm install
           npm run dist:win
       - uses: actions/upload-artifact@v4
         with:
           name: Neon-Coast-Windows
-          path: games/Neon-Coast-After-Hours/dist/*.exe
+          path: source/games/Neon-Coast-After-Hours/dist/*.exe
           if-no-files-found: error
           retention-days: 30
 
@@ -42,18 +44,20 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: source
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Build game
         run: |
-          cd games/Neon-Coast-After-Hours
+          cd source/games/Neon-Coast-After-Hours
           npm install
           npm run dist:mac
       - uses: actions/upload-artifact@v4
         with:
           name: Neon-Coast-macOS
-          path: games/Neon-Coast-After-Hours/dist/*.dmg
+          path: source/games/Neon-Coast-After-Hours/dist/*.dmg
           if-no-files-found: error
           retention-days: 30
 
