@@ -19,7 +19,7 @@ jobs:
   windows:
     name: Windows installer (.exe)
     runs-on: ubuntu-latest
-    container: ghcr.io/electron-userland/builder:wine
+    container: electronuserland/builder:22-wine-10.26
     steps:
       - uses: actions/checkout@v4
         with:
