@@ -1,0 +1,38 @@
+{
+  "name": "neon-coast-after-hours",
+  "version": "0.1.0",
+  "description": "Original open-world coastal driving sandbox set in San Aurelia.",
+  "main": "electron/main.cjs",
+  "author": "Hugenesh",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac dmg"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.hugenesh.neoncoast",
+    "productName": "Neon Coast - After Hours",
+    "asar": true,
+    "directories": { "output": "dist" },
+    "files": ["index.html", "electron/**/*", "package.json"],
+    "win": { "target": ["nsis"], "artifactName": "Neon-Coast-Setup-${version}.${ext}" },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "mac": {
+      "category": "public.app-category.games",
+      "target": ["dmg"],
+      "artifactName": "Neon-Coast-macOS-${arch}-${version}.${ext}",
+      "identity": null
+    },
+    "dmg": { "sign": false, "title": "Neon Coast: After Hours" }
+  }
+}

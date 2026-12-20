@@ -1,0 +1,73 @@
+name: Neon Coast - Windows and macOS Builds
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags:
+      - 'neon-coast-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows installer (.exe)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install game source dependencies
+        shell: pwsh
+        run: |
+          Set-Location games/Neon-Coast-After-Hours
+          npm install
+          npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Neon-Coast-Windows
+          path: games/Neon-Coast-After-Hours/dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+  macos:
+    name: macOS disk image (.dmg)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build game
+        run: |
+          cd games/Neon-Coast-After-Hours
+          npm install
+          npm run dist:mac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Neon-Coast-macOS
+          path: games/Neon-Coast-After-Hours/dist/*.dmg
+          if-no-files-found: error
+          retention-days: 30
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/neon-coast-v')
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-files
+      - name: Publish installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" release-files/Neon-Coast-Windows/*.exe release-files/Neon-Coast-macOS/*.dmg \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Neon Coast: After Hours $TAG" \
+            --notes "Original open-world driving sandbox. Windows and macOS installers attached."

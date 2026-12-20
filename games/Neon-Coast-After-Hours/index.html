@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neon Coast: After Hours</title>
+<style>
+:root{--mint:#a8f0d1;--coral:#ff806d;--panel:rgba(5,18,24,.88);--line:rgba(168,240,209,.22)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08151b;color:#eaf2ed;font-family:Arial,sans-serif}canvas{display:block;width:100%;height:100%}
+.hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;left:22px;right:22px;top:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.brand,.panel{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);box-shadow:0 10px 34px #0005}.brand{padding:12px 16px;min-width:230px}.brand b{font-size:17px;letter-spacing:2px;color:var(--mint)}.brand small{display:block;color:#90a9a6;font-size:9px;letter-spacing:2px;margin-top:5px}.stats{display:flex;gap:8px}.stat{padding:10px 14px;min-width:92px;background:var(--panel);border:1px solid var(--line)}.stat span{display:block;color:#8fa9a2;font-size:9px;letter-spacing:1.5px}.stat strong{display:block;font:22px monospace;margin-top:4px}.bottom{position:absolute;left:22px;right:22px;bottom:18px;display:flex;justify-content:space-between;align-items:flex-end;gap:14px}.mission,.controls,.mapbox{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);padding:13px 16px}.mission{max-width:370px}.eyebrow{color:var(--coral);font:10px monospace;letter-spacing:2px}.mission h3{margin:7px 0 5px;font-size:15px;letter-spacing:1px}.mission p{margin:0;color:#a6b8b0;font-size:12px;line-height:1.5}.mission button{margin-top:12px;margin-right:5px;background:var(--mint);color:#071a18;border:0;padding:9px 11px;font:bold 10px monospace;letter-spacing:1px;cursor:pointer}.mission button:hover{background:#fff}.controls{font:10px monospace;color:#a6b8b0;line-height:1.8}.controls b{color:var(--mint)}.mapbox{padding:7px}.mapbox canvas{width:150px;height:110px}.toast{position:absolute;left:50%;top:24%;transform:translateX(-50%);padding:10px 16px;background:#07161eee;border:1px solid var(--mint);color:var(--mint);font:11px monospace;letter-spacing:1.5px;opacity:0;transition:opacity .2s}.toast.show{opacity:1}.help{position:absolute;right:22px;top:88px;color:#b8c9c1;background:#07161bbd;border:1px solid var(--line);padding:8px 11px;font:10px monospace}.heat{color:var(--coral)!important}
+@media(max-width:700px){.top{left:10px;right:10px;top:10px;flex-wrap:wrap}.brand{min-width:0}.stat{min-width:68px;padding:8px}.stat strong{font-size:16px}.bottom{left:10px;right:10px;bottom:10px;flex-wrap:wrap}.controls{display:none}.mission{max-width:calc(100% - 170px)}.mapbox canvas{width:120px;height:88px}.help{display:none}}
+</style></head>
+<body>
+<canvas id="game"></canvas>
+<div class="hud">
+ <div class="top">
+  <div class="brand"><b>NEON COAST</b><small>SAN AURELIA // AFTER HOURS</small></div>
+  <div class="stats">
+   <div class="stat"><span>AVAILABLE CASH</span><strong id="cash">$2,450</strong></div>
+   <div class="stat"><span>VELOCITY</span><strong id="speed">000</strong></div>
+   <div class="stat"><span>LOCAL TIME</span><strong id="clock">21:40</strong></div>
+   <div class="stat"><span>HEAT</span><strong id="heat" class="heat">☆☆☆☆☆</strong></div>
+  </div>
+ </div>
+ <div class="help">WASD MOVE / DRIVE &nbsp; E ENTER / EXIT &nbsp; SHIFT SPRINT</div>
+ <div class="bottom">
+  <div class="mission"><div class="eyebrow">AVAILABLE CONTRACTS</div><h3 id="missionTitle">THE CITY IS YOURS</h3><p id="missionText">Find a car, explore San Aurelia and pick a contract. Keep an eye on the heat.</p>
+   <button data-mission="0">COURIER +$1,250</button><button data-mission="1">NIGHT RUN +$1,800</button><button data-mission="2">GETAWAY +$2,200</button>
+  </div>
+  <div class="controls"><b>WASD / ARROWS</b> Move or steer<br><b>E</b> Enter or exit vehicle<br><b>SHIFT</b> Sprint on foot<br><b>SPACE</b> Handbrake<br><b>F</b> Make noise / raise heat<br><b>ESC</b> Pause</div>
+  <div class="mapbox"><canvas id="map" width="300" height="220"></canvas></div>
+ </div>
+ <div class="toast" id="toast"></div>
+</div>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),map=document.getElementById('map'),mctx=map.getContext('2d');
+const $=id=>document.getElementById(id),W=3200,H=2400,road=118;
+let dpr=1,cam={x:0,y:0},last=0,elapsed=0,paused=false,cash=2450,wanted=0,heatTimer=0,toastTimer=0,worldHour=21.67,mission=null;
+const keys=new Set(),cars=[],peds=[],police=[],buildings=[],parks=[];
+const player={x:590,y:590,a:0,vx:0,vy:0,car:null};
+const roadX=[120,650,1180,1710,2240,2770,3180],roadY=[120,650,1180,1710,2240];
+const jobs=[
+ {name:'COASTLINE COURIER',desc:'Take the sealed case from the marina to the rooftop handoff.',from:[1710,650],to:[2770,1180],reward:1250,seconds:125},
+ {name:'NIGHT RUN',desc:'Hit the three checkpoints before the timer expires.',from:[650,1710],to:[2770,2240],reward:1800,seconds:115},
+ {name:'HARBOR GETAWAY',desc:'Collect the drop and reach the safehouse. Lose the heat first.',from:[2770,2240],to:[650,1180],reward:2200,seconds:150}
+];
+const rand=(a,b)=>a+Math.random()*(b-a),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function notice(s){$('toast').textContent=s;$('toast').classList.add('show');toastTimer=2.3}
+function resize(){dpr=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+function build(){
+ for(let y=0;y<roadY.length-1;y++)for(let x=0;x<roadX.length-1;x++){
+  const bx=roadX[x]+road/2+22,by=roadY[y]+road/2+22,bw=roadX[x+1]-roadX[x]-road-44,bh=roadY[y+1]-roadY[y]-road-44;
+  if((x===1&&y===1)||(x===3&&y===2)||(x===4&&y===0)){parks.push({x:bx,y:by,w:bw,h:bh});continue}
+  const n=3+Math.floor(Math.random()*4);
+  for(let i=0;i<n;i++){const cw=bw/(n+1),ww=rand(cw*.55,cw*.9),hh=rand(bh*.28,bh*.8);buildings.push({x:bx+i*cw+rand(0,12),y:by+rand(0,bh-hh),w:ww,h:hh,c: ['#53635d','#65675e','#4f6267','#6b5e56'][Math.floor(rand(0,4))]})}
+ }
+ for(let i=0;i<32;i++)cars.push({x:rand(180,2900),y:rand(180,2100),a:rand(0,6.28),v:rand(0,1.2),color:['#e77e68','#93b9a5','#e1bd7c','#7c99b8','#c5c9c0'][i%5],parked:i<10});
+ for(let i=0;i<34;i++)peds.push({x:rand(160,2900),y:rand(160,2100),a:rand(0,6.28),t:rand(0,3)});
+}
+function startJob(i){const j=jobs[i];mission={...j,index:i,time:j.seconds,stage:0};player.x=j.from[0];player.y=j.from[1];notice('CONTRACT ACCEPTED // '+j.name);$('missionTitle').textContent=j.name;$('missionText').textContent=j.desc+' Reward: $'+j.reward.toLocaleString()}
+function roadAt(x,y){const dx=Math.min(...roadX.map(a=>Math.abs(a-x))),dy=Math.min(...roadY.map(a=>Math.abs(a-y)));return dx<road/2+18||dy<road/2+18}
+function update(dt){
+ if(paused)return;elapsed+=dt;worldHour=(worldHour+dt*.018)%24;
+ const p=player.car||player;const speed=Math.hypot(p.vx||0,p.vy||0);
+ if(player.car){
+  let c=player.car;
+  if(keys.has('w')||keys.has('arrowup'))c.v=Math.min(9,c.v+18*dt);
+  if(keys.has('s')||keys.has('arrowdown'))c.v=Math.max(-4,c.v-22*dt);
+  if(keys.has(' '))c.v*=Math.pow(.84,dt*60);
+  c.v*=Math.pow(.986,dt*60);
+  const steer=(keys.has('a')||keys.has('arrowleft')?-1:0)+(keys.has('d')||keys.has('arrowright')?1:0);
+  c.a+=steer*dt*(1.9*Math.min(1,Math.abs(c.v)/3))*(c.v<0?-1:1);
+  c.x+=Math.cos(c.a)*c.v*45*dt;c.y+=Math.sin(c.a)*c.v*45*dt;
+  c.x=clamp(c.x,30,W-30);c.y=clamp(c.y,30,H-30);
+  if(!roadAt(c.x,c.y))c.v*=.92;
+  player.x=c.x;player.y=c.y;
+ }else{
+  let dx=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),dy=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0);
+  const mag=Math.hypot(dx,dy)||1,spd=keys.has('shift')?260:175;
+  player.x=clamp(player.x+dx/mag*spd*dt,20,W-20);player.y=clamp(player.y+dy/mag*spd*dt,20,H-20);
+  if(dx||dy)player.a=Math.atan2(dy,dx);
+ }
+ cars.forEach(c=>{if(c.parked)return;c.x+=Math.cos(c.a)*c.v*25*dt;c.y+=Math.sin(c.a)*c.v*25*dt;if(c.x<0||c.x>W||c.y<0||c.y>H)c.a+=Math.PI});
+ peds.forEach(p=>{p.t-=dt;if(p.t<=0){p.a=rand(0,6.28);p.t=rand(1,4)}p.x=clamp(p.x+Math.cos(p.a)*14*dt,20,W-20);p.y=clamp(p.y+Math.sin(p.a)*14*dt,20,H-20)});
+ if(wanted>0){heatTimer-=dt;if(heatTimer<=0){wanted=Math.max(0,wanted-1);heatTimer=14}if(police.length<Math.min(5,wanted+1)&&Math.random()<dt*.55)police.push({x:clamp(player.x+rand(-600,600),30,W-30),y:clamp(player.y+rand(-600,600),30,H-30),a:0,v:0})}
+ police.forEach(c=>{let a=Math.atan2(player.y-c.y,player.x-c.x);c.a+=Math.atan2(Math.sin(a-c.a),Math.cos(a-c.a))*dt*2.2;c.v=Math.min(5.8,c.v+dt*2);c.x+=Math.cos(c.a)*c.v*35*dt;c.y+=Math.sin(c.a)*c.v*35*dt;if(Math.hypot(c.x-player.x,c.y-player.y)<38){wanted=Math.min(5,wanted+1);heatTimer=20;notice('POLICE PRESSURE // BREAK CONTACT')}});
+ if(mission){mission.time-=dt;if(mission.time<=0){mission=null;notice('CONTRACT FAILED // TIME EXPIRED');$('missionTitle').textContent='CONTRACT EXPIRED';$('missionText').textContent='Choose another contract when ready.'}
+ else if(Math.hypot(player.x-mission.to[0],player.y-mission.to[1])<75){cash+=mission.reward;mission=null;notice('CONTRACT COMPLETE // +$'+jobs[0].reward.toLocaleString());$('missionTitle').textContent='CONTRACT COMPLETE';$('missionText').textContent='Payment received. Choose another job or explore the city.'}}
+ cam.x=clamp(player.x-innerWidth/2,0,W-innerWidth);cam.y=clamp(player.y-innerHeight/2,0,H-innerHeight);
+ $('cash').textContent='$'+cash.toLocaleString();$('speed').textContent=String(Math.round(Math.abs(player.car?.v||0)*18)).padStart(3,'0');$('heat').textContent='★'.repeat(wanted)+'☆'.repeat(5-wanted);$('clock').textContent=String(Math.floor(worldHour)).padStart(2,'0')+':'+String(Math.floor((worldHour%1)*60)).padStart(2,'0');
+ if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.remove('show')}
+}
+function drawCar(c,x,y,angle,color,blue=false){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.fillStyle='#111b1e';ctx.fillRect(-20,-11,40,22);ctx.fillStyle=color;ctx.fillRect(-17,-9,34,18);ctx.fillStyle='#172e35';ctx.fillRect(-7,-7,14,14);ctx.fillStyle='#d6e8dd';ctx.fillRect(11,-6,4,4);ctx.fillRect(11,2,4,4);if(blue){ctx.fillStyle='#e75b55';ctx.fillRect(-5,-9,10,3)}ctx.restore()}
+function draw(){
+ const w=innerWidth,h=innerHeight;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#123840';ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(-cam.x,-cam.y);
+ ctx.fillStyle='#224e4e';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#173c46';ctx.fillRect(2890,0,310,H);ctx.fillRect(0,2250,W,150);
+ ctx.fillStyle='#293a3b';roadX.forEach(x=>ctx.fillRect(x-road/2,0,road,H));roadY.forEach(y=>ctx.fillRect(0,y-road/2,W,road));
+ ctx.strokeStyle='#a8b9a0';ctx.globalAlpha=.23;ctx.setLineDash([24,24]);ctx.lineWidth=2;roadX.forEach(x=>{ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()});roadY.forEach(y=>{ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()});ctx.setLineDash([]);ctx.globalAlpha=1;
+ parks.forEach(p=>{ctx.fillStyle='#315f4d';ctx.fillRect(p.x,p.y,p.w,p.h);for(let i=0;i<14;i++){ctx.fillStyle='#73936c';ctx.beginPath();ctx.arc(p.x+randDraw(i)*p.w,p.y+randDraw(i+20)*p.h,13,0,6.28);ctx.fill()}});
+ buildings.forEach(b=>{ctx.fillStyle='#152a2d';ctx.fillRect(b.x+8,b.y+10,b.w,b.h);ctx.fillStyle=b.c;ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='#263b3b';for(let xx=b.x+12;xx<b.x+b.w-8;xx+=23)for(let yy=b.y+12;yy<b.y+b.h-8;yy+=23){ctx.fillStyle=(Math.floor(xx+yy)%4===0)?'#f5c77d':'#31494a';ctx.fillRect(xx,yy,8,9)}});
+ ctx.fillStyle='#9bbca8';ctx.font='bold 18px monospace';ctx.fillText('SAN AURELIA',cam.x+30,cam.y+innerHeight-42);ctx.font='11px monospace';ctx.fillStyle='#b9c9bd';ctx.fillText('MARINA DISTRICT',1710,600);ctx.fillText('OLD TOWN',650,1125);ctx.fillText('GLASS QUARTER',2240,1125);
+ cars.forEach(c=>drawCar(c,c.x,c.y,c.a,c.color));
+ peds.forEach(p=>{ctx.fillStyle='#e6ba8c';ctx.beginPath();ctx.arc(p.x,p.y,5,0,6.28);ctx.fill()});
+ police.forEach(c=>drawCar(c,c.x,c.y,c.a,'#d7e0da',true));
+ if(mission){ctx.strokeStyle='#ff806d';ctx.lineWidth=4;ctx.beginPath();ctx.arc(mission.to[0],mission.to[1],30+Math.sin(elapsed*4)*6,0,6.28);ctx.stroke();ctx.fillStyle='#ff806d';ctx.font='bold 14px monospace';ctx.fillText('OBJECTIVE',mission.to[0]-42,mission.to[1]-42)}
+ if(player.car)drawCar(player.car,player.x,player.y,player.car.a,player.car.color);else{ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.a);ctx.fillStyle='#091b20';ctx.beginPath();ctx.arc(0,0,12,0,6.28);ctx.fill();ctx.fillStyle='#a8f0d1';ctx.fillRect(-5,-8,14,16);ctx.fillStyle='#f7d5a5';ctx.fillRect(5,-3,7,6);ctx.restore()}
+ ctx.restore();drawMap();
+}
+function randDraw(i){return ((Math.sin(i*127.1+311.7)*43758.5453)%1+1)%1}
+function drawMap(){mctx.fillStyle='#0c2228';mctx.fillRect(0,0,300,220);mctx.fillStyle='#1c4146';mctx.fillRect(270,0,30,220);mctx.fillStyle='#374b48';roadX.forEach(x=>mctx.fillRect(x/W*300-5,0,10,220));roadY.forEach(y=>mctx.fillRect(0,y/H*220-5,300,10));if(mission){mctx.fillStyle='#ff806d';mctx.beginPath();mctx.arc(mission.to[0]/W*300,mission.to[1]/H*220,4,0,6.28);mctx.fill()}mctx.fillStyle='#a8f0d1';mctx.beginPath();mctx.arc(player.x/W*300,player.y/H*220,4,0,6.28);mctx.fill()}
+function frame(t){const dt=Math.min((t-last)/1000||0,.04);last=t;if(!paused)update(dt);draw();requestAnimationFrame(frame)}
+function enterExit(){if(player.car){player.x=clamp(player.x+Math.cos(player.car.a+1.5)*40,20,W-20);player.y=clamp(player.y+Math.sin(player.car.a+1.5)*40,20,H-20);player.car=null;notice('ON FOOT');return}let nearest=null,d=54;cars.forEach(c=>{let q=Math.hypot(c.x-player.x,c.y-player.y);if(q<d){d=q;nearest=c}});if(nearest){player.car=nearest;notice('VEHICLE ACQUIRED // '+nearest.color.toUpperCase())}else notice('NO VEHICLE IN REACH')}
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(!keys.has(k)){if(k==='e')enterExit();if(k==='f'){wanted=Math.min(5,wanted+1);heatTimer=22;notice('HEAT LEVEL INCREASED')}if(k==='escape'){paused=!paused;notice(paused?'PAUSED':'BACK IN THE STREETS')}}keys.add(k)});
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+document.querySelectorAll('[data-mission]').forEach(b=>b.addEventListener('click',()=>startJob(Number(b.dataset.mission))));
+build();notice('WELCOME TO SAN AURELIA');requestAnimationFrame(frame);
+setInterval(()=>{try{localStorage.setItem('neon-coast-save',JSON.stringify({cash,x:player.x,y:player.y}))}catch(e){}},5000);
+try{const s=JSON.parse(localStorage.getItem('neon-coast-save')||'null');if(s){cash=s.cash||cash;player.x=s.x||player.x;player.y=s.y||player.y;notice('SAVE RESTORED')}}catch(e){}
+})();
+</script></body></html>

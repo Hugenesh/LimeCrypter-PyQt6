@@ -42,6 +42,12 @@ python main.py
 
 For Windows EXE builds, build on Windows. PyInstaller generally targets the operating system on which it runs.
 
-## License and attribution
+## Additional project: Neon Coast: After Hours
 
-This project is inspired by the interface/workflow of Lime-Crypter by NYAN CAT. The original repository is MIT-licensed. This reimplementation is separately authored; see `LICENSE` for this project's license and attribution.
+This repository also contains an original, fan-made open-world driving game prototype in `games/Neon-Coast-After-Hours/`. It has a separate Electron app and build workflow, so it does not replace or change LimeCrypter.
+
+- [Open the game source folder](games/Neon-Coast-After-Hours/)
+- [Download the Windows/macOS build artifacts](https://github.com/Hugenesh/LimeCrypter-PyQt6/actions/workflows/neon-coast-build.yml)
+- [Read the game instructions](games/Neon-Coast-After-Hours/README.md)
+
+The game is genre-inspired only; it is not GTA VI, is not affiliated with Rockstar Games, and uses original names and artwork. Push a tag like `neon-coast-v0.1.0` to build a GitHub Release with the Windows `.exe` installer and macOS `.dmg`. macOS community builds are unsigned and not notarized.
