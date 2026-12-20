@@ -1,53 +1,87 @@
-# LimeCrypter-PyQt6
+# Neon Coast: After Hours
 
-A PyQt6 desktop reimplementation inspired by the compact, group-box workflow of [NYAN-x-CAT/Lime-Crypter](https://github.com/NYAN-x-CAT/Lime-Crypter). This is an independent Python implementation, not a line-for-line port.
+**An original open-world coastal driving sandbox set in San Aurelia.**
 
-## Download for Windows
+Explore a neon-lit coastal city, find a ride, take on contracts, outrun patrols and build your cash. This is an independent 2D game prototype inspired by the open-world crime-sandbox genre. It is **not Grand Theft Auto VI**, does not use Rockstar assets, and is not affiliated with Rockstar Games.
 
-Open the repository's [Releases](https://github.com/Hugenesh/LimeCrypter-PyQt6/releases) page and download **LimeCrypter-Setup.exe**. Run the installer and follow the setup wizard. The optional desktop shortcut can be selected during installation.
+<p align="center">
+  <strong>Source code · Windows installer · macOS disk image</strong><br>
+  <a href="https://github.com/Hugenesh/LimeCrypter-PyQt6/tree/main/games/Neon-Coast-After-Hours">Game source</a> ·
+  <a href="https://github.com/Hugenesh/LimeCrypter-PyQt6/actions/workflows/neon-coast-build.yml">Build workflow</a> ·
+  <a href="https://github.com/Hugenesh/LimeCrypter-PyQt6/actions">Build artifacts</a>
+</p>
 
-The release also includes **LimeCrypter.exe** as a portable build.
+## Game features
 
-## Build a release
+- Explore a scrollable fictional coastal city with distinct districts, roads, parks and waterfront.
+- Walk around, sprint and enter or exit nearby vehicles.
+- Drive with arcade-style steering, acceleration and handbrake controls.
+- Encounter ambient traffic and pedestrians.
+- Raise your wanted heat and evade pursuing police.
+- Take on three contracts with cash rewards and destination objectives.
+- Use the minimap, speed display, clock and cash HUD.
+- Automatically save your local cash and position in the game browser storage.
 
-The GitHub Actions workflow at `.github/workflows/release.yml` builds on Windows, packages the application with PyInstaller, creates a Windows installer with Inno Setup, and publishes both EXE files to a GitHub Release.
+## Screenshots and preview
 
-- To build and publish a test/prerelease, open **Actions → Build Windows EXE and Installer → Run workflow**.
-- To publish a versioned release, push a tag such as `v1.0.1`.
+The current release is an early **2D top-down prototype**. It is not a full 3D open-world game. The city, vehicle handling, mission logic and police system are foundations for future expansion.
 
-## Included
+## Download for Windows and macOS
 
-- Lime-style single-window workflow: Select a file, Protection options, Output, Assembly, Build.
-- PyInstaller packaging for Python application entry points.
-- AES-256-GCM encryption for separate data/assets (the key is saved separately; protect it).
-- SHA-256 integrity manifest generation.
-- Lightweight static PE/file inspection.
-- Assembly metadata and `.ico` selection dialogs.
+Open [GitHub Actions](https://github.com/Hugenesh/LimeCrypter-PyQt6/actions/workflows/neon-coast-build.yml) and select the latest successful **Neon Coast - Windows and macOS Builds** run.
 
-## Important limitations
+Download the artifact for your platform:
+- **Windows:** `.exe` installer
+- **macOS:** `.dmg` disk image
 
-The original project includes process-injection and persistence-oriented functionality. This edition does not implement process injection, stealth installation, registry persistence, payload hiding, or antivirus-evasion behaviour. It does not claim to make reverse engineering impossible.
+Build artifacts are uploaded by GitHub Actions and are not committed to the source tree. A tagged build such as `neon-coast-v0.1.0` also publishes a GitHub Release containing both installers after both platform jobs succeed.
 
-The Python protection selector is currently a UI placeholder and does not transform source code. The metadata dialog collects values but version-resource embedding is not yet implemented. For EXE inputs, the app performs inspection and integrity-manifest generation; it does not repack or encrypt executable code.
+**macOS note:** Community builds are unsigned and not notarized. macOS may display a security warning when opening the app.
 
 ## Run from source
 
+Requirements: Node.js 22 or newer and npm.
+
 ```bash
-python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# macOS/Linux: source .venv/bin/activate
-python -m pip install -r requirements.txt
-python main.py
+cd games/Neon-Coast-After-Hours
+npm install
+npm start
 ```
 
-For Windows EXE builds, build on Windows. PyInstaller generally targets the operating system on which it runs.
+## Controls
 
-## Additional project: Neon Coast: After Hours
+| Key | Action |
+|---|---|
+| WASD / Arrow keys | Move or steer |
+| E | Enter or exit a nearby vehicle |
+| Shift | Sprint on foot |
+| Space | Handbrake |
+| F | Increase wanted heat |
+| Esc | Pause |
 
-This repository also contains an original, fan-made open-world driving game prototype in `games/Neon-Coast-After-Hours/`. It has a separate Electron app and build workflow, so it does not replace or change LimeCrypter.
+## Build installers locally
 
-- [Open the game source folder](games/Neon-Coast-After-Hours/)
-- [Download the Windows/macOS build artifacts](https://github.com/Hugenesh/LimeCrypter-PyQt6/actions/workflows/neon-coast-build.yml)
-- [Read the game instructions](games/Neon-Coast-After-Hours/README.md)
+Run these commands from `games/Neon-Coast-After-Hours`:
 
-The game is genre-inspired only; it is not GTA VI, is not affiliated with Rockstar Games, and uses original names and artwork. Push a tag like `neon-coast-v0.1.0` to build a GitHub Release with the Windows `.exe` installer and macOS `.dmg`. macOS community builds are unsigned and not notarized.
+```bash
+npm install
+npm run dist:win   # Build the Windows installer on Windows
+npm run dist:mac   # Build the macOS DMG on macOS
+```
+
+The dedicated workflow is [`.github/workflows/neon-coast-build.yml`](https://github.com/Hugenesh/LimeCrypter-PyQt6/blob/main/.github/workflows/neon-coast-build.yml). It builds the two platforms on separate GitHub-hosted runners and uploads the installers as artifacts.
+
+## Project links
+
+- **Repository:** https://github.com/Hugenesh/LimeCrypter-PyQt6
+- **Game source:** https://github.com/Hugenesh/LimeCrypter-PyQt6/tree/main/games/Neon-Coast-After-Hours
+- **Builds and downloads:** https://github.com/Hugenesh/LimeCrypter-PyQt6/actions/workflows/neon-coast-build.yml
+- **Releases:** https://github.com/Hugenesh/LimeCrypter-PyQt6/releases
+
+## Other project in this repository
+
+The original **LimeCrypter-PyQt6** desktop utility remains in the repository root. Its source and existing Windows release workflow have been retained; the game is isolated in `games/Neon-Coast-After-Hours/` with its own packaging workflow.
+
+## License
+
+The game source is released under the MIT License. See [LICENSE](LICENSE). All names and game content in this prototype are original. Grand Theft Auto and GTA VI are trademarks of their respective owner; this project is an unofficial genre-inspired fan project and is not endorsed by Rockstar Games.
