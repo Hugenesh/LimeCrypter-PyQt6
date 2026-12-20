@@ -20,6 +20,9 @@ jobs:
     name: Windows installer (.exe)
     runs-on: ubuntu-latest
     container: electronuserland/builder:22-wine-10.26
+    env:
+      HOME: /tmp/neon-wine-home
+      WINEPREFIX: /tmp/neon-wine-prefix
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,6 +34,10 @@ jobs:
         run: |
           node -e 'const fs=require("fs");const html=fs.readFileSync("source/games/Neon-Coast-After-Hours/index.html","utf8");const a=html.indexOf("<script>");const b=html.indexOf("</script>",a);if(a<0||b<0)throw Error("Inline game script not found");fs.writeFileSync("/tmp/neon-coast-game-check.cjs",html.slice(a+8,b));'
           node --check /tmp/neon-coast-game-check.cjs
+      - name: Prepare Wine environment
+        run: |
+          mkdir -p "$HOME" "$WINEPREFIX"
+          chmod 700 "$HOME" "$WINEPREFIX"
       - name: Install game source dependencies and build Windows installer
         run: |
           cd source/games/Neon-Coast-After-Hours
